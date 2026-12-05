@@ -4,7 +4,7 @@ def segd(px,py,ax,ay,bx,by):
     dx,dy=bx-ax,by-ay; L=dx*dx+dy*dy; t=0 if L==0 else max(0,min(1,((px-ax)*dx+(py-ay)*dy)/L))
     return math.hypot(px-ax-t*dx,py-ay-t*dy)
 class Lv:
-    def __init__(s,name): s.name=name; s.caps=[]; s.blobs=[]; s.blocks=[]; s.holes=[]; s.wp=[]; s.S=None; s.F=None
+    def __init__(s,name,m=2.3,clear=0): s.name=name; s.m=m; s.clear=clear; s.caps=[]; s.blobs=[]; s.blocks=[]; s.holes=[]; s.wp=[]; s.S=None; s.F=None
     def solid_d(s,x,y):  # distance from point to nearest solid surface
         d=min(x-IN,W-IN-x,y-IN,H-IN-y)
         for c in s.caps:
@@ -15,7 +15,7 @@ class Lv:
         return d
     def hole_d(s,x,y):
         return min([math.hypot(x-h[0],y-h[1]) for h in s.holes]+[99])
-    def free(s,x,y,m=2.3): return s.solid_d(x,y)>=BR+.5 and s.hole_d(x,y)>=FALL+m
+    def free(s,x,y,m=None): return s.solid_d(x,y)>=BR+.5 and s.hole_d(x,y)>=FALL+(s.m if m is None else m)
     def solvable(s):
         st=1.0; pts=[s.S]+s.wp+[s.F]
         cache={}
@@ -49,7 +49,7 @@ def place_holes(L,R,count,edge_bias=.6,margin=.8,tries=4000):
         if sd<HR+.6: continue
         want_edge=R.random()<edge_bias
         if want_edge and sd>HR+2.2: continue          # hugging a wall: gap too small for the ball
-        if not want_edge and sd<HR+BR*2+1.5: continue # middle hole: room on its wall side
+        if not want_edge and sd<HR+BR*2+1.5+L.clear: continue # middle hole: room on its wall side
         if L.hole_d(x,y)<HR*2+2.2: continue
         if any(math.hypot(x-p[0],y-p[1])<11 for p in [L.S,L.F]+L.wp): continue
         L.holes.append([round(x,1),round(y,1)])
@@ -62,14 +62,27 @@ def tongue_h(L,side,y,tip,amp,R,r=4.2):
     if side=="L": pts=wavy(-2,tip,y,amp,R)
     else: pts=wavy(W+2,tip,y,amp,R)
     L.caps.append({"pts":pts,"r":r})
-# 1. Circuito
+# 1. Scuola guida: wide lanes, few holes, all in the middle, lots of room around each
+R=random.Random(5); L=Lv("Scuola guida",m=5.5,clear=4)
+for side,y in [("L",50),("R",100)]: tongue_h(L,side,y,70 if side=="L" else 30,1.5,R,r=4)
+L.S=[14,18]; L.F=[86,134]
+L.wp=[[84,22],[86,75],[14,75],[14,125],[50,128]]
+levels.append((L,R,7,0))
+# 2. Primi passi: three bends, a dozen holes, only a few near the walls
+R=random.Random(9); L=Lv("Primi passi",m=4,clear=2)
+for side,y in [("L",38),("R",75),("L",112)]: tongue_h(L,side,y,72 if side=="L" else 28,2,R,r=4)
+L.S=[14,16]; L.F=[86,134]
+L.wp=[[84,20],[86,56],[14,56],[14,93],[86,93],[86,128],[50,130]]
+L.blocks=[{"x":46,"y":53,"w":3,"h":6,"c":"o"}]
+levels.append((L,R,13,.08))
+# 3. Circuito
 R=random.Random(11); L=Lv("Circuito")
 for k,(side,y) in enumerate([("L",31),("R",61),("L",91),("R",121)]): tongue_h(L,side,y,72 if side=="L" else 28,2.5,R)
 L.S=[13,16]; L.F=[86,136]
 L.wp=[[85,18],[86,46],[14,46],[14,76],[86,76],[86,106],[14,106],[14,136],[60,136]]
 L.blocks=[{"x":44,"y":36,"w":3,"h":6,"c":"o"},{"x":52,"y":84,"w":3,"h":6,"c":"k"}]
 levels.append((L,R,22,.6))
-# 2. Tornanti
+# 4. Tornanti
 R=random.Random(23); L=Lv("Tornanti")
 for side,y in [("L",31),("R",61),("L",91),("R",121)]: tongue_h(L,side,y,74 if side=="L" else 26,6,R,r=4.6)
 L.blobs=[{"x":50,"y":17,"r":4},{"x":34,"y":106,"r":4.5}]
@@ -77,7 +90,7 @@ L.S=[13,16]; L.F=[86,136]
 L.wp=[[85,16],[86,46],[14,46],[14,76],[86,76],[86,106],[14,106],[14,136],[60,136]]
 L.blocks=[{"x":64,"y":44,"w":6,"h":3,"c":"o"},{"x":24,"y":70,"w":3,"h":6,"c":"k"},{"x":70,"y":128,"w":3,"h":6,"c":"o"}]
 levels.append((L,R,30,.65))
-# 3. Il budello (vertical tongues)
+# 5. Il budello (vertical tongues)
 R=random.Random(37); L=Lv("Il budello")
 def tongue_v(x,frm,tip,amp,r=4.2):
     y0=-2 if frm=="T" else H+2; pts=[]
@@ -88,7 +101,7 @@ tongue_v(28,"T",122,2.5); tongue_v(50,"B",28,2.5); tongue_v(72,"T",122,2.5)
 L.S=[16,14]; L.F=[84,14]
 L.wp=[[16,136],[39,136],[39,14],[61,14],[61,136],[84,136],[84,80]]
 levels.append((L,R,30,.7))
-# 4. Gran premio: corridors split by islands
+# 6. Gran premio: corridors split by islands
 R=random.Random(53); L=Lv("Gran premio")
 for side,y in [("L",31),("R",61),("L",91),("R",121)]: tongue_h(L,side,y,73 if side=="L" else 27,3,R,r=4.2)
 L.caps+= [{"pts":[[34,46],[50,44],[64,47]],"r":2.6},{"pts":[[36,106],[52,104],[66,107]],"r":2.6}]
