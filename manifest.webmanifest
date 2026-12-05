@@ -1,14 +1,14 @@
 {
   "name": "Biglia",
   "short_name": "Biglia",
-  "description": "Labirinto di legno: inclina il telefono e porta la biglia all'arrivo senza farla cadere nei buchi",
+  "description": "Pista da sala giochi: inclina il telefono e guida la biglia fino all arrivo senza cadere nelle buche",
   "lang": "it",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#1c1109",
-  "theme_color": "#24160c",
+  "background_color": "#1d1f21",
+  "theme_color": "#1d1f21",
   "icons": [
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }

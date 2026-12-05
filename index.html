@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Biglia</title>
-<meta name="theme-color" content="#24160c">
+<meta name="theme-color" content="#1d1f21">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -15,38 +15,46 @@
 <style>
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; height: 100%; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-body { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: #f6ead8;
-  font: 15px/1.35 ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
+body { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: #f2ead8;
+  font: 15px/1.35 "Helvetica Neue", Arial, system-ui, sans-serif;
   padding: max(8px, env(safe-area-inset-top)) env(safe-area-inset-right) max(8px, env(safe-area-inset-bottom)) env(safe-area-inset-left);
-  background: radial-gradient(700px 500px at 50% 10%, #4a2e18 0%, transparent 70%), #1c1109; }
-#hud { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; font-weight: 700; }
-#hud .lv { color: #f3c477; }
-#hud .t { font-variant-numeric: tabular-nums; min-width: 4.5em; text-align: center; font-size: 18px; }
-#hud .f { color: #d9b48f; font-weight: 600; font-size: 13px; }
+  background: radial-gradient(700px 500px at 50% 0%, #4a4d50 0%, transparent 70%), #1d1f21; }
+#hud { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; font-weight: 700; letter-spacing: .3px; }
+#hud .lv { color: #ffcf6a; text-transform: uppercase; font-size: 13px; letter-spacing: 1.5px; }
+#hud .t { font-variant-numeric: tabular-nums; min-width: 4.5em; text-align: center; font-size: 19px; font-family: ui-monospace, Menlo, monospace; }
+#hud .f { color: #ff8a73; font-weight: 600; font-size: 13px; }
+#cab { position: relative; padding: 30px 11px 11px; border-radius: 10px;
+  background: linear-gradient(90deg, rgba(255,255,255,.0) 0, rgba(255,255,255,.25) 18%, rgba(255,255,255,0) 40%, rgba(255,255,255,.18) 70%, rgba(255,255,255,0) 100%),
+              repeating-linear-gradient(0deg, #b9bfc4 0 1px, #c7ccd0 1px 2px, #b3b9be 2px 3px);
+  box-shadow: 0 22px 44px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.7), inset 0 -2px 0 rgba(0,0,0,.25), 0 0 0 1px #6d7276; }
+#plate { position: absolute; top: 6px; left: 50%; transform: translateX(-50%); padding: 2px 12px 3px; border-radius: 2px; white-space: nowrap;
+  background: linear-gradient(#f3dd9c, #c99a45 55%, #e2c27a); color: #3a2709; box-shadow: 0 1px 2px rgba(0,0,0,.5), inset 0 0 0 1px rgba(90,60,10,.6);
+  font: 800 11px/1.1 "Helvetica Neue", Arial, sans-serif; letter-spacing: 2.5px; text-align: center; }
+#plate small { display: block; font-size: 7px; letter-spacing: 2px; font-weight: 700; opacity: .8; }
 #wrap { position: relative; }
-canvas { display: block; border-radius: 14px; box-shadow: 0 18px 40px rgba(0,0,0,.55), 0 0 0 1px rgba(255,220,170,.08); }
-#ov { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; text-align: center; padding: 18px;
-  background: rgba(24,13,5,.62); border-radius: 14px; backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px); }
+canvas { display: block; border-radius: 4px; box-shadow: inset 0 0 0 1px #000, 0 0 0 1px #4b5054; }
+#ov { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; text-align: center; padding: 18px; background: rgba(20,10,8,.45); border-radius: 4px; }
 #ov.on { display: flex; }
-#ov .box { background: linear-gradient(#3b2614, #2a190c); border: 1px solid #6b4826; border-radius: 18px; padding: 20px 18px; width: min(320px, 100%); box-shadow: 0 10px 30px rgba(0,0,0,.5); }
-#ov h1 { margin: 0 0 6px; font-size: 30px; color: #f3c477; letter-spacing: .5px; }
-#ov h2 { margin: 0 0 8px; font-size: 22px; color: #f3c477; }
-#ov p { margin: 6px 0; color: #ecdcc5; }
-#ov .small { font-size: 13px; color: #c9ad8c; }
-#ov .big { font-size: 34px; font-weight: 800; font-variant-numeric: tabular-nums; color: #fff3df; margin: 4px 0; }
-#ov button, #bar button { font: 600 15px ui-rounded, system-ui, sans-serif; color: #2a170a; background: linear-gradient(#ffd98f, #e9a948); border: 0; border-radius: 999px; padding: 10px 18px; margin: 6px 4px 0; box-shadow: 0 3px 0 #8a5a1e; }
-#ov button.ghost { background: #4a3019; color: #f3dcc0; box-shadow: 0 3px 0 #1d1007; }
+#ov .box { background: #efe5c8; color: #4a1712; border: 3px solid #8f2a21; border-radius: 16px; padding: 18px 16px; width: min(320px, 100%); box-shadow: 0 10px 30px rgba(0,0,0,.5), inset 0 0 0 2px #efe5c8, inset 0 0 0 3px rgba(143,42,33,.35); }
+#ov h1 { margin: 0 0 4px; font-size: 32px; color: #8f2a21; letter-spacing: 3px; font-weight: 900; text-transform: uppercase; }
+#ov h2 { margin: 0 0 8px; font-size: 22px; color: #8f2a21; text-transform: uppercase; letter-spacing: 1.5px; }
+#ov p { margin: 6px 0; color: #4a2a1e; }
+#ov .small { font-size: 13px; color: #6b4a3a; }
+#ov .big { font-size: 34px; font-weight: 800; font-variant-numeric: tabular-nums; color: #2b1410; margin: 4px 0; font-family: ui-monospace, Menlo, monospace; }
+#ov button { font: 700 15px "Helvetica Neue", Arial, sans-serif; color: #fff4e0; background: linear-gradient(#b23a2e, #86241c); border: 0; border-radius: 8px; padding: 10px 18px; margin: 6px 4px 0; box-shadow: 0 3px 0 #4d120d; letter-spacing: .5px; }
+#ov button.ghost { background: linear-gradient(#e9a13a, #d07a18); color: #2b1505; box-shadow: 0 3px 0 #7a4208; }
 #ov .levels { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
-#ov .levels button { margin: 0; padding: 12px 8px; border-radius: 14px; line-height: 1.2; }
-#ov .levels button small { display: block; font-weight: 500; font-size: 12px; opacity: .8; }
-#ov .levels button:disabled { background: #3a271a; color: #8c735b; box-shadow: none; }
+#ov .levels button { margin: 0; padding: 12px 8px; line-height: 1.2; }
+#ov .levels button small { display: block; font-weight: 500; font-size: 12px; opacity: .85; }
+#ov .levels button:disabled { background: #cdbf9e; color: #8a7a62; box-shadow: none; }
 #bar { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
-#bar button { margin: 0; padding: 7px 13px; font-size: 13px; background: #3a2514; color: #f1dcc0; box-shadow: 0 2px 0 #140a04; border: 1px solid #5d3f22; }
+#bar button { font: 600 13px "Helvetica Neue", Arial, sans-serif; color: #222; border: 1px solid #6d7276; border-radius: 6px; padding: 7px 12px;
+  background: linear-gradient(#e4e7ea, #a9b0b5); box-shadow: 0 2px 0 #4a4f53, inset 0 1px 0 #fff; }
 </style>
 </head>
 <body>
 <div id="hud"><span class="lv" id="hLv">Livello 1</span><span class="t" id="hT">0:00.0</span><span class="f" id="hF">cadute 0</span></div>
-<div id="wrap"><canvas id="cv" aria-label="Labirinto"></canvas><div id="ov"><div class="box" id="ovBox"></div></div></div>
+<div id="cab"><div id="plate">BIGLIA &middot; GUIDA DI PRECISIONE<small>MODELLO SALA GIOCHI &middot; 1983</small></div><div id="wrap"><canvas id="cv" aria-label="Pista"></canvas><div id="ov"><div class="box" id="ovBox"></div></div></div></div>
 <div id="bar">
   <button type="button" id="bPause">Pausa</button>
   <button type="button" id="bCal">Dritto</button>
@@ -58,137 +66,12 @@ canvas { display: block; border-radius: 14px; box-shadow: 0 18px 40px rgba(0,0,0
 "use strict";
 // ——— BIGLIA: an original wooden tilt-maze. Lean the phone to roll the ball from the start to the finish hole. ———
 const LEVELS = [
-  { name: "Primo giro", map: [
-    "####################",
-    "#..................#",
-    "#.S......o.......1.#",
-    "#..................#",
-    "#....o.......o.....#",
-    "#..................#",
-    "#..................#",
-    "###############....#",
-    "#..................#",
-    "#.3.....o.......2..#",
-    "#..................#",
-    "#.....o.......o....#",
-    "#..................#",
-    "#..................#",
-    "#....###############",
-    "#..................#",
-    "#.4.......o.....5..#",
-    "#..................#",
-    "#....o......o......#",
-    "#..................#",
-    "#..................#",
-    "###############....#",
-    "#..................#",
-    "#.7....o........6..#",
-    "#..................#",
-    "#.......o....o.....#",
-    "#..................#",
-    "#..o......o.....F..#",
-    "#..................#",
-    "####################"
-  ] },
-  { name: "Zig zag", map: [
-    "####################",
-    "#..................#",
-    "#.S....o....o...1..#",
-    "#..........o.......#",
-    "#....o.............#",
-    "################...#",
-    "#..................#",
-    "#.3...o....o....2..#",
-    "#........o.....o...#",
-    "#...o.......o......#",
-    "#..................#",
-    "#...################",
-    "#..................#",
-    "#.4...o.....o...5..#",
-    "#.......o.....o....#",
-    "#..o........o......#",
-    "#..................#",
-    "################...#",
-    "#..................#",
-    "#.7..o....o.....6..#",
-    "#......o.....o.....#",
-    "#...o.....o......o.#",
-    "#..................#",
-    "#...################",
-    "#..................#",
-    "#.8...o.....o......#",
-    "#.....o..o....o....#",
-    "#..o.......o....F..#",
-    "#..................#",
-    "####################"
-  ] },
-  { name: "Le colonne", map: [
-    "####################",
-    "#....#.........#...#",
-    "#.S..#..3...4..#.F.#",
-    "#....#.........#...#",
-    "#..o.#....#....#.o.#",
-    "#....#.o..#..o.#...#",
-    "#o...#....#....#...#",
-    "#....#....#....#o..#",
-    "#..o.#..o.#.o..#...#",
-    "#....#....#....#..o#",
-    "#.o..#o...#...o#...#",
-    "#....#....#....#...#",
-    "#...o#..o.#.o..#.o.#",
-    "#....#....#....#...#",
-    "#.o..#....#...o#o..#",
-    "#....#.o..#....#...#",
-    "#...o#....#.o..#..o#",
-    "#....#....#....#...#",
-    "#.o..#..o.#...o#.o.#",
-    "#....#....#....#...#",
-    "#...o#o...#.o..#o..#",
-    "#....#....#....#...#",
-    "#.o..#..o.#...o#..o#",
-    "#....#....#....#...#",
-    "#...o#....#.o..#...#",
-    "#.........#........#",
-    "#.1...o.2.#.5....6.#",
-    "#.........#........#",
-    "#.....o...#....o...#",
-    "####################"
-  ] },
-  { name: "Il castello", map: [
-    "####################",
-    "#.......#..........#",
-    "#.S..o..#..o..o..3.#",
-    "#.......#..........#",
-    "#..o....#....o.....#",
-    "#.......#.......o..#",
-    "#...1...#....2.....#",
-    "#.o.........#......#",
-    "#.......o...#..o...#",
-    "#####.......#......#",
-    "#...#...o...#####..#",
-    "#.o.#..............#",
-    "#...#....o.....4...#",
-    "#.6.#...........o..#",
-    "#...#######..#######",
-    "#..................#",
-    "#.o...o.....o...o..#",
-    "#......o.......o...#",
-    "#.7.......8.....9..#",
-    "#...o.......o......#",
-    "#..........o...o...#",
-    "###########.....####",
-    "#..................#",
-    "#.c..o....o....b...#",
-    "#.......o.....o....#",
-    "#..o.......o.......#",
-    "#.....o.......o....#",
-    "#..o.....o......F..#",
-    "#..................#",
-    "####################"
-  ] }
-
+  {"mids":[{"i":0,"x":50.0,"y":18.0,"dx":72,"dy":2},{"i":2,"x":55.0,"y":52.0,"dx":-72,"dy":0},{"i":4,"x":49.0,"y":75.0,"dx":72,"dy":0},{"i":6,"x":46.0,"y":109.0,"dx":-72,"dy":0},{"i":8,"x":43.0,"y":138.0,"dx":46,"dy":0}],"name":"Circuito","caps":[{"pts":[[-2.0,31],[16.5,30.8],[35.0,31.3],[53.5,33.1],[72.0,30.8]],"r":4.2},{"pts":[[102.0,61],[83.5,61.0],[65.0,61.4],[46.5,59.4],[28.0,61.1]],"r":4.2},{"pts":[[-2.0,91],[16.5,91.6],[35.0,92.5],[53.5,89.0],[72.0,90.0]],"r":4.2},{"pts":[[102.0,121],[83.5,119.0],[65.0,122.5],[46.5,122.0],[28.0,118.7]],"r":4.2}],"blobs":[],"blocks":[{"x":44,"y":36,"w":3,"h":6,"c":"o"},{"x":52,"y":84,"w":3,"h":6,"c":"k"}],"holes":[[27.1,15.6],[39.8,22.0],[47.4,10.4],[60.1,22.5],[70.8,22.5],[80.1,33.1],[67.7,52.1],[67.2,40.3],[49.8,45.9],[34.0,50.9],[25.8,46.0],[37.5,82.8],[42.5,69.3],[55.7,79.4],[90.2,95.8],[77.4,96.9],[71.8,104.5],[53.8,106.3],[40.9,100.6],[28.0,133.7],[35.2,140.9],[43.2,130.0]],"S":[13,16],"F":[86,136],"wp":[[85,18],[86,46],[14,46],[14,76],[86,76],[86,106],[14,106],[14,136],[60,136]]},
+  {"mids":[{"i":0,"x":45.0,"y":11.0,"dx":72,"dy":0},{"i":2,"x":38.0,"y":45.0,"dx":-72,"dy":0},{"i":4,"x":48.0,"y":71.0,"dx":72,"dy":0},{"i":6,"x":39.0,"y":99.0,"dx":-72,"dy":0},{"i":8,"x":37.0,"y":132.0,"dx":46,"dy":0}],"name":"Tornanti","caps":[{"pts":[[-2.0,31],[17.0,36.1],[36.0,36.4],[55.0,35.7],[74.0,26.0]],"r":4.6},{"pts":[[102.0,61],[83.0,62.1],[64.0,60.1],[45.0,61.4],[26.0,56.6]],"r":4.6},{"pts":[[-2.0,91],[17.0,87.3],[36.0,90.3],[55.0,87.7],[74.0,90.5]],"r":4.6},{"pts":[[102.0,121],[83.0,115.3],[64.0,116.0],[45.0,123.5],[26.0,120.1]],"r":4.6}],"blobs":[{"x":50,"y":17,"r":4},{"x":34,"y":106,"r":4.5}],"blocks":[{"x":64,"y":44,"w":6,"h":3,"c":"o"},{"x":24,"y":70,"w":3,"h":6,"c":"k"},{"x":70,"y":128,"w":3,"h":6,"c":"o"}],"holes":[[26.8,17.1],[35.8,26.7],[46.9,25.0],[58.4,17.4],[67.9,9.5],[82.8,30.9],[70.4,39.9],[55.7,45.4],[43.6,51.0],[9.1,62.1],[19.9,63.5],[32.3,74.1],[40.0,69.2],[51.3,78.3],[61.0,79.6],[68.4,70.0],[81.6,95.8],[72.8,100.5],[59.3,98.6],[56.7,109.3],[47.4,98.5],[44.6,113.3],[25.3,107.9],[20.5,96.6],[18.1,116.6],[9.1,121.9],[24.8,129.4],[36.2,140.6],[46.8,132.5],[76.3,125.7]],"S":[13,16],"F":[86,136],"wp":[[85,16],[86,46],[14,46],[14,76],[86,76],[86,106],[14,106],[14,136],[60,136]]},
+  {"mids":[{"i":0,"x":14.0,"y":72.0,"dx":0,"dy":122},{"i":2,"x":39.0,"y":75.0,"dx":0,"dy":-122},{"i":4,"x":61.0,"y":75.0,"dx":0,"dy":122},{"i":6,"x":81.0,"y":104.0,"dx":0,"dy":-56},{"i":7,"x":84.0,"y":47.0,"dx":0,"dy":-66}],"name":"Il budello","caps":[{"pts":[[28,-2.0],[28.9,22.8],[26.0,47.6],[28.6,72.4],[29.7,97.2],[29.7,122.0]],"r":4.2},{"pts":[[50,152.0],[50.1,127.2],[50.7,102.4],[49.3,77.6],[50.1,52.8],[48.0,28.0]],"r":4.2},{"pts":[[72,-2.0],[72.9,22.8],[72.5,47.6],[70.9,72.4],[71.4,97.2],[73.2,122.0]],"r":4.2}],"blobs":[],"blocks":[],"holes":[[9.6,29.0],[18.2,35.2],[9.7,45.6],[17.0,55.2],[9.8,63.2],[19.3,78.1],[9.2,94.6],[19.8,94.6],[15.1,106.7],[9.0,115.9],[21.3,122.1],[26.3,140.2],[41.8,102.2],[41.4,63.2],[35.0,52.1],[57.1,33.3],[63.3,47.5],[63.5,57.2],[63.2,98.1],[63.3,113.8],[72.1,140.8],[73.5,131.1],[82.5,124.9],[82.2,112.0],[89.5,101.8],[80.3,95.3],[80.1,69.3],[89.6,53.3],[90.6,34.4],[90.8,24.6]],"S":[16,14],"F":[84,14],"wp":[[16,136],[39,136],[39,14],[61,14],[61,136],[84,136],[84,80]]},
+  {"mids":[{"i":0,"x":48.0,"y":10.0,"dx":72,"dy":2},{"i":2,"x":50.0,"y":51.0,"dx":-72,"dy":0},{"i":4,"x":53.0,"y":79.0,"dx":72,"dy":0},{"i":6,"x":48.0,"y":98.0,"dx":-72,"dy":0},{"i":8,"x":43.0,"y":141.0,"dx":50,"dy":1}],"name":"Gran premio","caps":[{"pts":[[-2.0,31],[16.8,31.7],[35.5,33.3],[54.2,30.7],[73.0,32.3]],"r":4.2},{"pts":[[102.0,61],[83.2,63.6],[64.5,61.1],[45.8,62.4],[27.0,62.4]],"r":4.2},{"pts":[[-2.0,91],[16.8,93.1],[35.5,88.2],[54.2,89.0],[73.0,94.0]],"r":4.2},{"pts":[[102.0,121],[83.2,122.5],[64.5,119.6],[45.8,122.5],[27.0,119.0]],"r":4.2},{"pts":[[34,46],[50,44],[64,47]],"r":2.6},{"pts":[[36,106],[52,104],[66,107]],"r":2.6}],"blobs":[{"x":60,"y":17,"r":3.5},{"x":44,"y":132,"r":3}],"blocks":[{"x":22,"y":40,"w":3,"h":6,"c":"k"},{"x":76,"y":100,"w":3,"h":6,"c":"o"}],"holes":[[21.9,23.0],[28.4,9.8],[33.3,24.0],[40.0,9.9],[43.5,22.9],[52.3,17.2],[68.4,23.4],[71.1,9.1],[82.0,29.0],[75.1,41.6],[73.9,53.6],[18.7,58.2],[9.7,65.2],[25.4,82.3],[30.6,72.0],[44.4,79.2],[56.1,71.0],[62.4,81.5],[66.1,70.3],[71.5,84.1],[90.1,90.8],[55.1,112.2],[38.3,112.4],[27.9,109.3],[9.2,122.4],[20.7,125.5],[26.3,139.8],[29.8,128.7],[37.2,135.4],[51.5,134.8],[74.8,130.6]],"S":[13,16],"F":[86,136],"wp":[[85,18],[86,46],[14,46],[14,76],[86,76],[86,106],[14,106],[14,136],[64,137]]}
 ];
-const CELL = 5, BW = 100, BH = 150, BR = 2.6, HR = 3.4, FALL = HR - 1.0;
+const BW = 100, BH = 150, IN = 5, BR = 2.6, HR = 3.4, FALL = HR - 1.0;
 const G = 1700, VMAX = 420;
 const store = { get(k, d) { try { const v = localStorage.getItem("biglia-" + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem("biglia-" + k, JSON.stringify(v)); } catch (e) {} } };
 const $ = (id) => document.getElementById(id);
@@ -197,60 +80,24 @@ const isTouch = matchMedia("(pointer: coarse)").matches;
 
 // ——— Level parsing ———
 function parse(lv) {
-  const walls = [], holes = [], wps = {}; let S = null, F = null;
-  lv.map.forEach((row, r) => {
-    let run = -1;
-    for (let col = 0; col <= row.length; col++) {
-      const ch = row[col];
-      if (ch === "#") { if (run < 0) run = col; }
-      else if (run >= 0) { walls.push({ x: run * CELL, y: r * CELL, w: (col - run) * CELL, h: CELL }); run = -1; }
-      if (ch === undefined) continue;
-      const x = col * CELL + CELL / 2, y = r * CELL + CELL / 2;
-      if (ch === "o") holes.push({ x, y });
-      else if (ch === "F") F = { x, y };
-      else if (ch === "S") S = { x, y };
-      else if (ch !== "." && ch !== "#") wps[ch] = { x, y };
-    }
-  });
-  // merge vertically stacked runs with the same span
-  walls.sort((a, b) => a.x - b.x || a.w - b.w || a.y - b.y);
-  const merged = [];
-  for (const w of walls) { const m = merged[merged.length - 1]; if (m && m.x === w.x && m.w === w.w && m.y + m.h === w.y) m.h += w.h; else merged.push({ ...w }); }
-  const keys = Object.keys(wps).sort((a, b) => (/\d/.test(a) ? 0 : 1) - (/\d/.test(b) ? 0 : 1) || a.localeCompare(b));
-  const path = [S, ...keys.map((k) => wps[k]), F];
-  return { name: lv.name, walls: merged, holes, S, F, path, guide: guide(lv.map, path) };
+  const P = (a) => ({ x: a[0], y: a[1] });
+  const segs = [];
+  for (const cp of lv.caps) for (let i = 0; i < cp.pts.length - 1; i++) segs.push({ ax: cp.pts[i][0], ay: cp.pts[i][1], bx: cp.pts[i + 1][0], by: cp.pts[i + 1][1], r: cp.r });
+  const rects = lv.blocks.map((b) => ({ x: b.x, y: b.y, w: b.w, h: b.h, c: b.c }));
+  const border = [{ x: -30, y: -30, w: 30 + IN, h: BH + 60 }, { x: BW - IN, y: -30, w: 30 + IN, h: BH + 60 }, { x: -30, y: -30, w: BW + 60, h: 30 + IN }, { x: -30, y: BH - IN, w: BW + 60, h: 30 + IN }];
+  const S = P(lv.S), F = P(lv.F);
+  // restart points: every stop, plus the middle of each long straight (marked with a dashed line)
+  const stops = [S, ...lv.wp.map(P), F], path = [S];
+  for (let i = 1; i < stops.length; i++) { const m = (lv.mids || []).find((q) => q.i === i - 1); if (m) path.push({ x: m.x, y: m.y, dash: [m.dx, m.dy] }); path.push(stops[i]); }
+  return { name: lv.name, caps: lv.caps, segs, blobs: lv.blobs, rects, walls: rects.concat(border), holes: lv.holes.map(P), S, F, path };
 }
-
-// Guide line: cheapest route between stops on the cell grid, avoiding holes and walls, few turns, away from holes
-function guide(map, path) {
-  const Wc = map[0].length, Hc = map.length, cell = (p) => [Math.floor(p.x / CELL), Math.floor(p.y / CELL)];
-  const blocked = (x, y) => x < 0 || y < 0 || x >= Wc || y >= Hc || map[y][x] === "#" || map[y][x] === "o";
-  const nearHole = (x, y) => { for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const r = map[y + j]; if (r && r[x + i] === "o") return true; } return false; };
-  const D = [[1, 0], [-1, 0], [0, 1], [0, -1]];
-  const pts = [];
-  for (let s = 0; s < path.length - 1; s++) {
-    const [ax, ay] = cell(path[s]), [bx, by] = cell(path[s + 1]);
-    const key = (x, y, d) => (y * Wc + x) * 4 + d, dist = new Map(), prev = new Map(), open = [];
-    for (let d = 0; d < 4; d++) { dist.set(key(ax, ay, d), 0); open.push([0, ax, ay, d]); }
-    let endK = -1;
-    while (open.length) {
-      let bi = 0; for (let i = 1; i < open.length; i++) if (open[i][0] < open[bi][0]) bi = i;
-      const [cst, x, y, d] = open.splice(bi, 1)[0], k = key(x, y, d);
-      if (cst > dist.get(k)) continue;
-      if (x === bx && y === by) { endK = k; break; }
-      for (let nd = 0; nd < 4; nd++) {
-        const nx = x + D[nd][0], ny = y + D[nd][1];
-        if (blocked(nx, ny) && !(nx === bx && ny === by)) continue;
-        const nc = cst + 1 + (nd !== d ? 1.6 : 0) + (nearHole(nx, ny) ? .8 : 0), nk = key(nx, ny, nd);
-        if (!dist.has(nk) || nc < dist.get(nk)) { dist.set(nk, nc); prev.set(nk, k); open.push([nc, nx, ny, nd]); }
-      }
-    }
-    const seg = []; let k = endK;
-    while (k !== undefined && k >= 0) { const c = Math.floor(k / 4); seg.push({ x: (c % Wc) * CELL + CELL / 2, y: Math.floor(c / Wc) * CELL + CELL / 2 }); k = prev.get(k); }
-    seg.reverse(); seg[seg.length - 1].stop = true; if (pts.length) seg.shift(); pts.push(...seg);
-  }
-  // keep only the corners
-  return pts.filter((p, i) => i === 0 || i === pts.length - 1 || p.stop || !((pts[i - 1].x === p.x && pts[i + 1].x === p.x) || (pts[i - 1].y === p.y && pts[i + 1].y === p.y)));
+function segDist(px, py, s) { const dx = s.bx - s.ax, dy = s.by - s.ay, L2 = dx * dx + dy * dy; const t = L2 ? Math.max(0, Math.min(1, ((px - s.ax) * dx + (py - s.ay) * dy) / L2)) : 0; const cx = s.ax + t * dx, cy = s.ay + t * dy; return [Math.hypot(px - cx, py - cy), cx, cy]; }
+function solidD(L, x, y) {   // distance from a point to the nearest raised surface
+  let d = Math.min(x - IN, BW - IN - x, y - IN, BH - IN - y);
+  for (const s of L.segs) d = Math.min(d, segDist(x, y, s)[0] - s.r);
+  for (const b of L.blobs) d = Math.min(d, Math.hypot(x - b.x, y - b.y) - b.r);
+  for (const w of L.rects) { const cx = Math.max(w.x, Math.min(x, w.x + w.w)), cy = Math.max(w.y, Math.min(y, w.y + w.h)); d = Math.min(d, Math.hypot(x - cx, y - cy)); }
+  return d;
 }
 
 // ——— Seeded random for the wood grain ———
@@ -260,7 +107,7 @@ function rng(seed) { let s = seed >>> 0; return () => { s = (s + 0x6D2B79F5) >>>
 let scale = 4, dpr = 1, board = null, lvl = null, lvIndex = 0;
 function layout() {
   dpr = Math.min(3, devicePixelRatio || 1);
-  const availW = innerWidth - 20, availH = innerHeight - 130;
+  const availW = innerWidth - 44, availH = innerHeight - 175;
   scale = Math.max(2, Math.min(availW / BW, availH / BH));
   cv.width = Math.round(BW * scale * dpr); cv.height = Math.round(BH * scale * dpr);
   cv.style.width = BW * scale + "px"; cv.style.height = BH * scale + "px";
@@ -268,64 +115,79 @@ function layout() {
 }
 
 // ——— Board painting (once per level / resize) ———
+function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+const RED = "#8c271f", RED_HI = "#a8392d", CREAM = "#efe5c8";
 function drawBoard(L) {
   const b = document.createElement("canvas"); b.width = cv.width; b.height = cv.height;
   const g = b.getContext("2d"), k = scale * dpr; g.scale(k, k);
   const R = rng(lvIndex * 977 + 13);
-  // wood floor
-  const base = g.createLinearGradient(0, 0, BW, BH); base.addColorStop(0, "#d7a566"); base.addColorStop(.5, "#c99352"); base.addColorStop(1, "#b98245");
-  g.fillStyle = base; g.fillRect(0, 0, BW, BH);
-  g.lineCap = "round";
-  for (let i = 0; i < 120; i++) {
-    const y0 = R() * BH, amp = .4 + R() * 1.6, f = .02 + R() * .05, ph = R() * 6.28;
-    g.strokeStyle = `rgba(${90 + R() * 30 | 0},${48 + R() * 20 | 0},${18 + R() * 10 | 0},${.05 + R() * .1})`; g.lineWidth = .15 + R() * .5;
-    g.beginPath(); for (let x = -2; x <= BW + 2; x += 2) { const y = y0 + Math.sin(x * f + ph) * amp + Math.sin(x * f * 3.1 + ph * 2) * amp * .3; x < 0 ? g.moveTo(x, y) : g.lineTo(x, y); } g.stroke();
-  }
-  for (let i = 0; i < 2; i++) { // knots
-    const kx = 10 + R() * 80, ky = 10 + R() * 130;
-    for (let r = 3.5; r > .5; r -= .7) { g.strokeStyle = `rgba(95,52,20,${.12 + (3.5 - r) * .05})`; g.lineWidth = .35; g.beginPath(); g.ellipse(kx, ky, r * 1.6, r * .8, .1, 0, 6.28); g.stroke(); }
-  }
-  const vig = g.createRadialGradient(BW / 2, BH / 2, 40, BW / 2, BH / 2, 100); vig.addColorStop(0, "rgba(0,0,0,0)"); vig.addColorStop(1, "rgba(40,18,4,.35)");
-  g.fillStyle = vig; g.fillRect(0, 0, BW, BH);
-
-  // guide line and stops
-  g.strokeStyle = "rgba(25,14,6,.85)"; g.lineWidth = .7; g.lineJoin = "round"; g.setLineDash([]);
-  g.beginPath(); L.guide.forEach((p, i) => { if (!i) { g.moveTo(p.x, p.y); return; } const n = L.guide[i + 1]; if (n) g.arcTo(p.x, p.y, n.x, n.y, 2.2); else g.lineTo(p.x, p.y); }); g.stroke();
-
-  // holes
-  const hole = (h, finish) => {
-    g.save();
-    const rg = g.createRadialGradient(h.x - .5, h.y - .6, .3, h.x, h.y, HR);
-    rg.addColorStop(0, "#000"); rg.addColorStop(.72, "#0d0703"); rg.addColorStop(1, "#4a2c14");
-    g.fillStyle = rg; g.beginPath(); g.arc(h.x, h.y, HR, 0, 6.28); g.fill();
-    g.strokeStyle = "rgba(255,226,180,.35)"; g.lineWidth = .35; g.beginPath(); g.arc(h.x, h.y, HR - .15, .2, 1.9); g.stroke();
-    g.strokeStyle = "rgba(30,14,4,.7)"; g.lineWidth = .4; g.beginPath(); g.arc(h.x, h.y, HR - .1, 3.3, 5.0); g.stroke();
-    if (finish) { g.strokeStyle = "#b8321f"; g.lineWidth = 1; g.beginPath(); g.arc(h.x, h.y, HR + 1.3, 0, 6.28); g.stroke(); g.strokeStyle = "#f2c14e"; g.lineWidth = .45; g.beginPath(); g.arc(h.x, h.y, HR + 2.3, 0, 6.28); g.stroke(); }
-    g.restore();
-  };
-  L.holes.forEach((h) => hole(h, false)); hole(L.F, true);
-
-  // numbered stops
-  g.textAlign = "center"; g.textBaseline = "middle";
-  L.path.forEach((p, i) => {
-    if (i === L.path.length - 1) return;
-    g.fillStyle = i === 0 ? "#2f7d3a" : "#f7ecd7"; g.strokeStyle = "rgba(25,14,6,.9)"; g.lineWidth = .4;
-    g.beginPath(); g.arc(p.x, p.y, i === 0 ? 2.8 : 2.1, 0, 6.28); g.fill(); g.stroke();
-    g.fillStyle = i === 0 ? "#fff" : "#1d1108"; g.font = `800 ${i === 0 ? 2.2 : 2.4}px ui-rounded, system-ui, sans-serif`;
-    g.fillText(i === 0 ? "VIA" : String(i), p.x, p.y + .1);
-  });
-
-  // walls: shadow, then raised wood
-  g.save(); g.shadowColor = "rgba(30,12,2,.55)"; g.shadowBlur = 1.6 * k; g.shadowOffsetX = .9 * k; g.shadowOffsetY = 1.3 * k;
-  g.fillStyle = "#8a5a2c"; for (const w of L.walls) g.fillRect(w.x, w.y, w.w, w.h);
+  // red frame and cream track
+  g.fillStyle = RED; g.fillRect(0, 0, BW, BH);
+  for (let i = 0; i < 260; i++) { g.fillStyle = `rgba(${R() < .5 ? "60,10,8" : "190,80,60"},${.05 + R() * .08})`; g.fillRect(R() * BW, R() * BH, .3 + R() * .8, .3 + R() * .8); }
+  const tg = g.createLinearGradient(0, 0, BW * .3, BH); tg.addColorStop(0, "#f4ebd2"); tg.addColorStop(1, "#e6d8b2");
+  g.fillStyle = tg; rr(g, IN, IN, BW - 2 * IN, BH - 2 * IN, 3.5); g.fill();
+  g.save(); rr(g, IN, IN, BW - 2 * IN, BH - 2 * IN, 3.5); g.clip();
+  // years of use: soft stains and specks
+  for (let i = 0; i < 26; i++) { const x = R() * BW, y = R() * BH, r = 4 + R() * 14, st = g.createRadialGradient(x, y, 0, x, y, r); st.addColorStop(0, `rgba(150,110,60,${.04 + R() * .06})`); st.addColorStop(1, "rgba(150,110,60,0)"); g.fillStyle = st; g.fillRect(x - r, y - r, 2 * r, 2 * r); }
+  for (let i = 0; i < 500; i++) { g.fillStyle = `rgba(90,60,30,${.05 + R() * .12})`; g.fillRect(R() * BW, R() * BH, .2 + R() * .35, .2 + R() * .35); }
+  // frame casts a shadow onto the track
+  g.shadowColor = "rgba(70,20,10,.5)"; g.shadowBlur = 1.8 * k; g.shadowOffsetX = .8 * k; g.shadowOffsetY = 1.1 * k;
+  g.strokeStyle = RED; g.lineWidth = 4; rr(g, IN - 2, IN - 2, BW - 2 * IN + 4, BH - 2 * IN + 4, 5); g.stroke();
   g.restore();
-  for (const w of L.walls) {
-    const lg = g.createLinearGradient(w.x, w.y, w.x + w.w * .3, w.y + w.h); lg.addColorStop(0, "#e9bd7d"); lg.addColorStop(1, "#c88f50");
-    g.fillStyle = lg; g.fillRect(w.x, w.y, w.w, w.h);
-    g.strokeStyle = "rgba(120,70,30,.25)"; g.lineWidth = .2;
-    for (let yy = w.y + 1.2; yy < w.y + w.h; yy += 1.6 + R() * 1.2) { g.beginPath(); g.moveTo(w.x + .3, yy); g.lineTo(w.x + w.w - .3, yy + (R() - .5) * .6); g.stroke(); }
-    g.fillStyle = "rgba(255,240,210,.35)"; g.fillRect(w.x, w.y, w.w, .35); g.fillRect(w.x, w.y, .35, w.h);
-    g.fillStyle = "rgba(70,36,10,.35)"; g.fillRect(w.x, w.y + w.h - .35, w.w, .35); g.fillRect(w.x + w.w - .35, w.y, .35, w.h);
+
+  // painted marks: dashed lines across the track at each stop, hatching after the start
+  const ink = "rgba(28,16,10,.85)";
+  g.strokeStyle = ink; g.lineWidth = .45; g.setLineDash([1.3, 1.1]);
+  for (const p of L.path) {
+    if (!p.dash) continue;
+    let [dx, dy] = p.dash; const d = Math.hypot(dx, dy) || 1; dx /= d; dy /= d;
+    const nx = -dy, ny = dx, reach = (sg) => { let t = 0; while (t < 14 && solidD(L, p.x + nx * t * sg, p.y + ny * t * sg) > .4) t += .4; return t; };
+    const t1 = reach(1), t2 = reach(-1);
+    g.beginPath(); g.moveTo(p.x + nx * t1, p.y + ny * t1); g.lineTo(p.x - nx * t2, p.y - ny * t2); g.stroke();
+  }
+  g.setLineDash([]);
+  { const p = L.S, q = L.path[1]; g.fillStyle = ink;
+    if (Math.abs(q.y - p.y) > Math.abs(q.x - p.x)) { const dy = Math.sign(q.y - p.y); for (let i = 0; i < 7; i++) g.fillRect(p.x - 3, p.y + dy * (6 + i * 1.3), 6, .55); }
+    else { const dx = Math.sign(q.x - p.x) || 1; for (let i = 0; i < 7; i++) g.fillRect(p.x + dx * (6 + i * 1.3), p.y - 3, .55, 6); }
+    g.font = "900 2.6px 'Helvetica Neue', Arial, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("VIA", p.x, p.y - 5.5); }
+
+  // holes, numbered along the course
+  const hole = (h) => {
+    const rg = g.createRadialGradient(h.x - .4, h.y - .5, .2, h.x, h.y, HR);
+    rg.addColorStop(0, "#000"); rg.addColorStop(.8, "#0e0a08"); rg.addColorStop(1, "#5b4636");
+    g.fillStyle = rg; g.beginPath(); g.arc(h.x, h.y, HR, 0, 6.28); g.fill();
+    g.strokeStyle = "rgba(255,250,235,.55)"; g.lineWidth = .3; g.beginPath(); g.arc(h.x, h.y, HR - .1, .3, 1.8); g.stroke();
+  };
+  L.holes.forEach(hole);
+  g.fillStyle = ink; g.font = "700 2.7px 'Helvetica Neue', Arial, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+  L.holes.forEach((h, i) => {
+    let best = null;
+    for (let a = 0; a < 16; a++) {
+      const ang = a / 16 * 6.283, x = h.x + Math.cos(ang) * (HR + 2.2), y = h.y + Math.sin(ang) * (HR + 2.2);
+      const clear = Math.min(solidD(L, x, y), ...L.holes.map((o) => Math.hypot(o.x - x, o.y - y) - HR)) - (a % 4 === 0 ? 0 : .3);
+      if (!best || clear > best.c) best = { x, y, c: clear };
+    }
+    if (best.c > .6) g.fillText(String(i + 1), best.x, best.y + .1);
+  });
+  // finish: chequered ring and label
+  { const f = L.F; for (let i = 0; i < 16; i++) { g.fillStyle = i % 2 ? "#111" : "#f7f0dc"; g.beginPath(); g.arc(f.x, f.y, HR + 1.6, i / 16 * 6.283, (i + 1) / 16 * 6.283); g.arc(f.x, f.y, HR + .5, (i + 1) / 16 * 6.283, i / 16 * 6.283, true); g.fill(); }
+    hole(f); g.fillStyle = "#8c271f"; g.font = "900 2.4px 'Helvetica Neue', Arial, sans-serif"; g.fillText("ARRIVO", f.x, f.y - HR - 3.2); }
+
+  // raised red islands: shadow, body, bevel light
+  const shapes = (fn) => { for (const cp of L.caps) fn("cap", cp); for (const bl of L.blobs) fn("blob", bl); };
+  const trace = (t, o, dx = 0, dy = 0) => { g.beginPath(); if (t === "cap") o.pts.forEach((p, i) => (i ? g.lineTo(p[0] + dx, p[1] + dy) : g.moveTo(p[0] + dx, p[1] + dy))); else g.arc(o.x + dx, o.y + dy, o.r, 0, 6.28); };
+  g.lineCap = "round"; g.lineJoin = "round";
+  g.save(); g.shadowColor = "rgba(50,15,8,.55)"; g.shadowBlur = 1.8 * k; g.shadowOffsetX = 1 * k; g.shadowOffsetY = 1.5 * k;
+  shapes((t, o) => { trace(t, o); g.strokeStyle = g.fillStyle = RED; if (t === "cap") { g.lineWidth = o.r * 2; g.stroke(); } else g.fill(); });
+  g.restore();
+  shapes((t, o) => { trace(t, o, -.35, -.45); g.strokeStyle = g.fillStyle = RED_HI; if (t === "cap") { g.lineWidth = o.r * 2 - 1.6; g.stroke(); } else { g.beginPath(); g.arc(o.x - .35, o.y - .45, o.r - .8, 0, 6.28); g.fill(); } });
+  shapes((t, o) => { trace(t, o, -.9, -1.1); g.strokeStyle = "rgba(255,190,170,.18)"; g.lineWidth = t === "cap" ? Math.max(.4, o.r * 2 - 4.2) : .5; if (t === "cap") g.stroke(); else { g.beginPath(); g.arc(o.x - .9, o.y - 1.1, o.r * .45, 0, 6.28); g.fillStyle = "rgba(255,190,170,.16)"; g.fill(); } });
+  // little blocks (orange and black) like the obstacles on old cabinets
+  for (const w of L.rects) {
+    g.save(); g.shadowColor = "rgba(40,15,5,.5)"; g.shadowBlur = 1.2 * k; g.shadowOffsetX = .7 * k; g.shadowOffsetY = 1 * k;
+    g.fillStyle = w.c === "k" ? "#2a2826" : "#e2541c"; g.fillRect(w.x, w.y, w.w, w.h); g.restore();
+    g.fillStyle = w.c === "k" ? "rgba(255,255,255,.22)" : "rgba(255,210,150,.5)"; g.fillRect(w.x, w.y, w.w, .4); g.fillRect(w.x, w.y, .4, w.h);
+    g.strokeStyle = "rgba(0,0,0,.45)"; g.lineWidth = .25; g.strokeRect(w.x + .1, w.y + .1, w.w - .2, w.h - .2);
   }
   return b;
 }
@@ -406,18 +268,21 @@ function updateTilt(dt) {
 // ——— Physics ———
 function collide() {
   let hit = 0;
+  const push = (nx, ny, pen) => {
+    ball.x += nx * pen; ball.y += ny * pen;
+    const vn = ball.vx * nx + ball.vy * ny;
+    if (vn < 0) { ball.vx -= (1 + .38) * vn * nx; ball.vy -= (1 + .38) * vn * ny; hit = Math.max(hit, -vn); ball.vx *= .97; ball.vy *= .97; }
+  };
+  for (const s of lvl.segs) { const [d, cx, cy] = segDist(ball.x, ball.y, s); if (d < s.r + BR && d > 1e-6) push((ball.x - cx) / d, (ball.y - cy) / d, s.r + BR - d); }
+  for (const b of lvl.blobs) { const dx = ball.x - b.x, dy = ball.y - b.y, d = Math.hypot(dx, dy); if (d < b.r + BR && d > 1e-6) push(dx / d, dy / d, b.r + BR - d); }
   for (const w of lvl.walls) {
     const cx = Math.max(w.x, Math.min(ball.x, w.x + w.w)), cy = Math.max(w.y, Math.min(ball.y, w.y + w.h));
     let dx = ball.x - cx, dy = ball.y - cy; const d2 = dx * dx + dy * dy;
     if (d2 >= BR * BR) continue;
     let d = Math.sqrt(d2);
-    if (d < 1e-6) { // centre inside the wall: push out on the shortest side
-      const l = ball.x - w.x, r = w.x + w.w - ball.x, t = ball.y - w.y, b = w.y + w.h - ball.y, m = Math.min(l, r, t, b);
-      dx = m === l ? -1 : m === r ? 1 : 0; dy = m === t ? -1 : m === b ? 1 : 0; d = 0;
-    } else { dx /= d; dy /= d; }
-    ball.x += dx * (BR - d); ball.y += dy * (BR - d);
-    const vn = ball.vx * dx + ball.vy * dy;
-    if (vn < 0) { ball.vx -= (1 + .38) * vn * dx; ball.vy -= (1 + .38) * vn * dy; hit = Math.max(hit, -vn); ball.vx *= .97; ball.vy *= .97; }
+    if (d < 1e-6) { const l = ball.x - w.x, r = w.x + w.w - ball.x, t = ball.y - w.y, b = w.y + w.h - ball.y, m = Math.min(l, r, t, b); dx = m === l ? -1 : m === r ? 1 : 0; dy = m === t ? -1 : m === b ? 1 : 0; d = 0; }
+    else { dx /= d; dy /= d; }
+    push(dx, dy, BR - d);
   }
   return hit;
 }
@@ -473,8 +338,13 @@ function render() {
   if (board) c.drawImage(board, 0, 0);
   c.setTransform(k, 0, 0, k, 0, 0);
   // the current restart stop glows softly
-  if (lvl && cp > 0 && mode === "play") { const p = lvl.path[cp]; c.strokeStyle = "rgba(255,230,140,.7)"; c.lineWidth = .5; c.beginPath(); c.arc(p.x, p.y, 3, 0, 6.28); c.stroke(); }
+  if (lvl && cp > 0 && mode === "play") { const p = lvl.path[cp]; c.strokeStyle = "rgba(140,39,31,.55)"; c.lineWidth = .5; c.beginPath(); c.arc(p.x, p.y, 3, 0, 6.28); c.stroke(); }
   if (lvl) drawBall();
+  // glass over the board: a fluorescent tube reflected across it, and a faint sheen
+  const gl = c.createLinearGradient(0, BH * .78, 0, BH * .84); gl.addColorStop(0, "rgba(255,255,255,0)"); gl.addColorStop(.5, "rgba(255,255,250,.22)"); gl.addColorStop(1, "rgba(255,255,255,0)");
+  c.fillStyle = gl; c.fillRect(IN + 4, BH * .78, BW - 2 * IN - 8, BH * .06);
+  const sh = c.createLinearGradient(0, 0, BW, BH); sh.addColorStop(0, "rgba(255,255,255,.07)"); sh.addColorStop(.4, "rgba(255,255,255,0)"); sh.addColorStop(1, "rgba(255,255,255,.04)");
+  c.fillStyle = sh; c.fillRect(0, 0, BW, BH);
   // tilt bubble (level indicator) bottom-left of the frame
   if (mode === "play") {
     const bx = 7.5, by = BH - 7.5; c.fillStyle = "rgba(20,10,3,.45)"; c.beginPath(); c.arc(bx, by, 3.6, 0, 6.28); c.fill();
@@ -490,7 +360,7 @@ function hide() { ov.classList.remove("on"); }
 function titleScreen() {
   mode = "title";
   const how = isTouch ? "Tieni il telefono come ti viene comodo: quella posizione vale come «piano». Poi inclinalo per far rotolare la biglia." : "Usa le frecce (o WASD) per inclinare il piano.";
-  show(`<h1>Biglia</h1><p>Porta la biglia dal <b>VIA</b> fino al buco con l'anello rosso, seguendo i numeri. Occhio ai buchi!</p><p class="small">${how} Se cade, riparte dall'ultimo numero raggiunto.</p>
+  show(`<h1>Biglia</h1><p class="small" style="margin-top:-2px;letter-spacing:2px">GUIDA DI PRECISIONE</p><p>Porta la biglia dal <b>VIA</b> all'<b>ARRIVO</b> a scacchi, seguendo i buchi numerati. Le buche stanno anche lungo i bordi: strisciare sui muri non basta!</p><p class="small">${how} Se cade, riparte dall'ultima linea tratteggiata o dall'ultima curva superata.</p>
     <button type="button" id="go">Gioca</button><button type="button" class="ghost" id="lv">Livelli</button>`);
   $("go").onclick = () => start(Math.min(unlocked, LEVELS.length) - 1); $("lv").onclick = levelsScreen;
 }
