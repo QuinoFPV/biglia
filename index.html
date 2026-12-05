@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Biglia</title>
+<meta name="theme-color" content="#24160c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Biglia">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<style>
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+body { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: #f6ead8;
+  font: 15px/1.35 ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
+  padding: max(8px, env(safe-area-inset-top)) env(safe-area-inset-right) max(8px, env(safe-area-inset-bottom)) env(safe-area-inset-left);
+  background: radial-gradient(700px 500px at 50% 10%, #4a2e18 0%, transparent 70%), #1c1109; }
+#hud { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; font-weight: 700; }
+#hud .lv { color: #f3c477; }
+#hud .t { font-variant-numeric: tabular-nums; min-width: 4.5em; text-align: center; font-size: 18px; }
+#hud .f { color: #d9b48f; font-weight: 600; font-size: 13px; }
+#wrap { position: relative; }
+canvas { display: block; border-radius: 14px; box-shadow: 0 18px 40px rgba(0,0,0,.55), 0 0 0 1px rgba(255,220,170,.08); }
+#ov { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; text-align: center; padding: 18px;
+  background: rgba(24,13,5,.62); border-radius: 14px; backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px); }
+#ov.on { display: flex; }
+#ov .box { background: linear-gradient(#3b2614, #2a190c); border: 1px solid #6b4826; border-radius: 18px; padding: 20px 18px; width: min(320px, 100%); box-shadow: 0 10px 30px rgba(0,0,0,.5); }
+#ov h1 { margin: 0 0 6px; font-size: 30px; color: #f3c477; letter-spacing: .5px; }
+#ov h2 { margin: 0 0 8px; font-size: 22px; color: #f3c477; }
+#ov p { margin: 6px 0; color: #ecdcc5; }
+#ov .small { font-size: 13px; color: #c9ad8c; }
+#ov .big { font-size: 34px; font-weight: 800; font-variant-numeric: tabular-nums; color: #fff3df; margin: 4px 0; }
+#ov button, #bar button { font: 600 15px ui-rounded, system-ui, sans-serif; color: #2a170a; background: linear-gradient(#ffd98f, #e9a948); border: 0; border-radius: 999px; padding: 10px 18px; margin: 6px 4px 0; box-shadow: 0 3px 0 #8a5a1e; }
+#ov button.ghost { background: #4a3019; color: #f3dcc0; box-shadow: 0 3px 0 #1d1007; }
+#ov .levels { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+#ov .levels button { margin: 0; padding: 12px 8px; border-radius: 14px; line-height: 1.2; }
+#ov .levels button small { display: block; font-weight: 500; font-size: 12px; opacity: .8; }
+#ov .levels button:disabled { background: #3a271a; color: #8c735b; box-shadow: none; }
+#bar { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+#bar button { margin: 0; padding: 7px 13px; font-size: 13px; background: #3a2514; color: #f1dcc0; box-shadow: 0 2px 0 #140a04; border: 1px solid #5d3f22; }
+</style>
+</head>
+<body>
+<div id="hud"><span class="lv" id="hLv">Livello 1</span><span class="t" id="hT">0:00.0</span><span class="f" id="hF">cadute 0</span></div>
+<div id="wrap"><canvas id="cv" aria-label="Labirinto"></canvas><div id="ov"><div class="box" id="ovBox"></div></div></div>
+<div id="bar">
+  <button type="button" id="bPause">Pausa</button>
+  <button type="button" id="bCal">Dritto</button>
+  <button type="button" id="bTilt">Inclina: sì</button>
+  <button type="button" id="bSound">Suoni: sì</button>
+  <button type="button" id="bLevels">Livelli</button>
+</div>
+<script>
+"use strict";
+// ——— BIGLIA: an original wooden tilt-maze. Lean the phone to roll the ball from the start to the finish hole. ———
+const LEVELS = [
+  { name: "Primo giro", map: [
+    "####################",
+    "#..................#",
+    "#.S......o.......1.#",
+    "#..................#",
+    "#....o.......o.....#",
+    "#..................#",
+    "#..................#",
+    "###############....#",
+    "#..................#",
+    "#.3.....o.......2..#",
+    "#..................#",
+    "#.....o.......o....#",
+    "#..................#",
+    "#..................#",
+    "#....###############",
+    "#..................#",
+    "#.4.......o.....5..#",
+    "#..................#",
+    "#....o......o......#",
+    "#..................#",
+    "#..................#",
+    "###############....#",
+    "#..................#",
+    "#.7....o........6..#",
+    "#..................#",
+    "#.......o....o.....#",
+    "#..................#",
+    "#..o......o.....F..#",
+    "#..................#",
+    "####################"
+  ] },
+  { name: "Zig zag", map: [
+    "####################",
+    "#..................#",
+    "#.S....o....o...1..#",
+    "#..........o.......#",
+    "#....o.............#",
+    "################...#",
+    "#..................#",
+    "#.3...o....o....2..#",
+    "#........o.....o...#",
+    "#...o.......o......#",
+    "#..................#",
+    "#...################",
+    "#..................#",
+    "#.4...o.....o...5..#",
+    "#.......o.....o....#",
+    "#..o........o......#",
+    "#..................#",
+    "################...#",
+    "#..................#",
+    "#.7..o....o.....6..#",
+    "#......o.....o.....#",
+    "#...o.....o......o.#",
+    "#..................#",
+    "#...################",
+    "#..................#",
+    "#.8...o.....o......#",
+    "#.....o..o....o....#",
+    "#..o.......o....F..#",
+    "#..................#",
+    "####################"
+  ] },
+  { name: "Le colonne", map: [
+    "####################",
+    "#....#.........#...#",
+    "#.S..#..3...4..#.F.#",
+    "#....#.........#...#",
+    "#..o.#....#....#.o.#",
+    "#....#.o..#..o.#...#",
+    "#o...#....#....#...#",
+    "#....#....#....#o..#",
+    "#..o.#..o.#.o..#...#",
+    "#....#....#....#..o#",
+    "#.o..#o...#...o#...#",
+    "#....#....#....#...#",
+    "#...o#..o.#.o..#.o.#",
+    "#....#....#....#...#",
+    "#.o..#....#...o#o..#",
+    "#....#.o..#....#...#",
+    "#...o#....#.o..#..o#",
+    "#....#....#....#...#",
+    "#.o..#..o.#...o#.o.#",
+    "#....#....#....#...#",
+    "#...o#o...#.o..#o..#",
+    "#....#....#....#...#",
+    "#.o..#..o.#...o#..o#",
+    "#....#....#....#...#",
+    "#...o#....#.o..#...#",
+    "#.........#........#",
+    "#.1...o.2.#.5....6.#",
+    "#.........#........#",
+    "#.....o...#....o...#",
+    "####################"
+  ] },
+  { name: "Il castello", map: [
+    "####################",
+    "#.......#..........#",
+    "#.S..o..#..o..o..3.#",
+    "#.......#..........#",
+    "#..o....#....o.....#",
+    "#.......#.......o..#",
+    "#...1...#....2.....#",
+    "#.o.........#......#",
+    "#.......o...#..o...#",
+    "#####.......#......#",
+    "#...#...o...#####..#",
+    "#.o.#..............#",
+    "#...#....o.....4...#",
+    "#.6.#...........o..#",
+    "#...#######..#######",
+    "#..................#",
+    "#.o...o.....o...o..#",
+    "#......o.......o...#",
+    "#.7.......8.....9..#",
+    "#...o.......o......#",
+    "#..........o...o...#",
+    "###########.....####",
+    "#..................#",
+    "#.c..o....o....b...#",
+    "#.......o.....o....#",
+    "#..o.......o.......#",
+    "#.....o.......o....#",
+    "#..o.....o......F..#",
+    "#..................#",
+    "####################"
+  ] }
+
+];
+const CELL = 5, BW = 100, BH = 150, BR = 2.6, HR = 3.4, FALL = HR - 1.0;
+const G = 1250, VMAX = 230;
+const store = { get(k, d) { try { const v = localStorage.getItem("biglia-" + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem("biglia-" + k, JSON.stringify(v)); } catch (e) {} } };
+const $ = (id) => document.getElementById(id);
+const cv = $("cv"), c = cv.getContext("2d");
+const isTouch = matchMedia("(pointer: coarse)").matches;
+
+// ——— Level parsing ———
+function parse(lv) {
+  const walls = [], holes = [], wps = {}; let S = null, F = null;
+  lv.map.forEach((row, r) => {
+    let run = -1;
+    for (let col = 0; col <= row.length; col++) {
+      const ch = row[col];
+      if (ch === "#") { if (run < 0) run = col; }
+      else if (run >= 0) { walls.push({ x: run * CELL, y: r * CELL, w: (col - run) * CELL, h: CELL }); run = -1; }
+      if (ch === undefined) continue;
+      const x = col * CELL + CELL / 2, y = r * CELL + CELL / 2;
+      if (ch === "o") holes.push({ x, y });
+      else if (ch === "F") F = { x, y };
+      else if (ch === "S") S = { x, y };
+      else if (ch !== "." && ch !== "#") wps[ch] = { x, y };
+    }
+  });
+  // merge vertically stacked runs with the same span
+  walls.sort((a, b) => a.x - b.x || a.w - b.w || a.y - b.y);
+  const merged = [];
+  for (const w of walls) { const m = merged[merged.length - 1]; if (m && m.x === w.x && m.w === w.w && m.y + m.h === w.y) m.h += w.h; else merged.push({ ...w }); }
+  const keys = Object.keys(wps).sort((a, b) => (/\d/.test(a) ? 0 : 1) - (/\d/.test(b) ? 0 : 1) || a.localeCompare(b));
+  const path = [S, ...keys.map((k) => wps[k]), F];
+  return { name: lv.name, walls: merged, holes, S, F, path, guide: guide(lv.map, path) };
+}
+
+// Guide line: cheapest route between stops on the cell grid, avoiding holes and walls, few turns, away from holes
+function guide(map, path) {
+  const Wc = map[0].length, Hc = map.length, cell = (p) => [Math.floor(p.x / CELL), Math.floor(p.y / CELL)];
+  const blocked = (x, y) => x < 0 || y < 0 || x >= Wc || y >= Hc || map[y][x] === "#" || map[y][x] === "o";
+  const nearHole = (x, y) => { for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const r = map[y + j]; if (r && r[x + i] === "o") return true; } return false; };
+  const D = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  const pts = [];
+  for (let s = 0; s < path.length - 1; s++) {
+    const [ax, ay] = cell(path[s]), [bx, by] = cell(path[s + 1]);
+    const key = (x, y, d) => (y * Wc + x) * 4 + d, dist = new Map(), prev = new Map(), open = [];
+    for (let d = 0; d < 4; d++) { dist.set(key(ax, ay, d), 0); open.push([0, ax, ay, d]); }
+    let endK = -1;
+    while (open.length) {
+      let bi = 0; for (let i = 1; i < open.length; i++) if (open[i][0] < open[bi][0]) bi = i;
+      const [cst, x, y, d] = open.splice(bi, 1)[0], k = key(x, y, d);
+      if (cst > dist.get(k)) continue;
+      if (x === bx && y === by) { endK = k; break; }
+      for (let nd = 0; nd < 4; nd++) {
+        const nx = x + D[nd][0], ny = y + D[nd][1];
+        if (blocked(nx, ny) && !(nx === bx && ny === by)) continue;
+        const nc = cst + 1 + (nd !== d ? 1.6 : 0) + (nearHole(nx, ny) ? .8 : 0), nk = key(nx, ny, nd);
+        if (!dist.has(nk) || nc < dist.get(nk)) { dist.set(nk, nc); prev.set(nk, k); open.push([nc, nx, ny, nd]); }
+      }
+    }
+    const seg = []; let k = endK;
+    while (k !== undefined && k >= 0) { const c = Math.floor(k / 4); seg.push({ x: (c % Wc) * CELL + CELL / 2, y: Math.floor(c / Wc) * CELL + CELL / 2 }); k = prev.get(k); }
+    seg.reverse(); seg[seg.length - 1].stop = true; if (pts.length) seg.shift(); pts.push(...seg);
+  }
+  // keep only the corners
+  return pts.filter((p, i) => i === 0 || i === pts.length - 1 || p.stop || !((pts[i - 1].x === p.x && pts[i + 1].x === p.x) || (pts[i - 1].y === p.y && pts[i + 1].y === p.y)));
+}
+
+// ——— Seeded random for the wood grain ———
+function rng(seed) { let s = seed >>> 0; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+
+// ——— Layout ———
+let scale = 4, dpr = 1, board = null, lvl = null, lvIndex = 0;
+function layout() {
+  dpr = Math.min(3, devicePixelRatio || 1);
+  const availW = innerWidth - 20, availH = innerHeight - 130;
+  scale = Math.max(2, Math.min(availW / BW, availH / BH));
+  cv.width = Math.round(BW * scale * dpr); cv.height = Math.round(BH * scale * dpr);
+  cv.style.width = BW * scale + "px"; cv.style.height = BH * scale + "px";
+  if (lvl) board = drawBoard(lvl);
+}
+
+// ——— Board painting (once per level / resize) ———
+function drawBoard(L) {
+  const b = document.createElement("canvas"); b.width = cv.width; b.height = cv.height;
+  const g = b.getContext("2d"), k = scale * dpr; g.scale(k, k);
+  const R = rng(lvIndex * 977 + 13);
+  // wood floor
+  const base = g.createLinearGradient(0, 0, BW, BH); base.addColorStop(0, "#d7a566"); base.addColorStop(.5, "#c99352"); base.addColorStop(1, "#b98245");
+  g.fillStyle = base; g.fillRect(0, 0, BW, BH);
+  g.lineCap = "round";
+  for (let i = 0; i < 120; i++) {
+    const y0 = R() * BH, amp = .4 + R() * 1.6, f = .02 + R() * .05, ph = R() * 6.28;
+    g.strokeStyle = `rgba(${90 + R() * 30 | 0},${48 + R() * 20 | 0},${18 + R() * 10 | 0},${.05 + R() * .1})`; g.lineWidth = .15 + R() * .5;
+    g.beginPath(); for (let x = -2; x <= BW + 2; x += 2) { const y = y0 + Math.sin(x * f + ph) * amp + Math.sin(x * f * 3.1 + ph * 2) * amp * .3; x < 0 ? g.moveTo(x, y) : g.lineTo(x, y); } g.stroke();
+  }
+  for (let i = 0; i < 2; i++) { // knots
+    const kx = 10 + R() * 80, ky = 10 + R() * 130;
+    for (let r = 3.5; r > .5; r -= .7) { g.strokeStyle = `rgba(95,52,20,${.12 + (3.5 - r) * .05})`; g.lineWidth = .35; g.beginPath(); g.ellipse(kx, ky, r * 1.6, r * .8, .1, 0, 6.28); g.stroke(); }
+  }
+  const vig = g.createRadialGradient(BW / 2, BH / 2, 40, BW / 2, BH / 2, 100); vig.addColorStop(0, "rgba(0,0,0,0)"); vig.addColorStop(1, "rgba(40,18,4,.35)");
+  g.fillStyle = vig; g.fillRect(0, 0, BW, BH);
+
+  // guide line and stops
+  g.strokeStyle = "rgba(25,14,6,.85)"; g.lineWidth = .7; g.lineJoin = "round"; g.setLineDash([]);
+  g.beginPath(); L.guide.forEach((p, i) => { if (!i) { g.moveTo(p.x, p.y); return; } const n = L.guide[i + 1]; if (n) g.arcTo(p.x, p.y, n.x, n.y, 2.2); else g.lineTo(p.x, p.y); }); g.stroke();
+
+  // holes
+  const hole = (h, finish) => {
+    g.save();
+    const rg = g.createRadialGradient(h.x - .5, h.y - .6, .3, h.x, h.y, HR);
+    rg.addColorStop(0, "#000"); rg.addColorStop(.72, "#0d0703"); rg.addColorStop(1, "#4a2c14");
+    g.fillStyle = rg; g.beginPath(); g.arc(h.x, h.y, HR, 0, 6.28); g.fill();
+    g.strokeStyle = "rgba(255,226,180,.35)"; g.lineWidth = .35; g.beginPath(); g.arc(h.x, h.y, HR - .15, .2, 1.9); g.stroke();
+    g.strokeStyle = "rgba(30,14,4,.7)"; g.lineWidth = .4; g.beginPath(); g.arc(h.x, h.y, HR - .1, 3.3, 5.0); g.stroke();
+    if (finish) { g.strokeStyle = "#b8321f"; g.lineWidth = 1; g.beginPath(); g.arc(h.x, h.y, HR + 1.3, 0, 6.28); g.stroke(); g.strokeStyle = "#f2c14e"; g.lineWidth = .45; g.beginPath(); g.arc(h.x, h.y, HR + 2.3, 0, 6.28); g.stroke(); }
+    g.restore();
+  };
+  L.holes.forEach((h) => hole(h, false)); hole(L.F, true);
+
+  // numbered stops
+  g.textAlign = "center"; g.textBaseline = "middle";
+  L.path.forEach((p, i) => {
+    if (i === L.path.length - 1) return;
+    g.fillStyle = i === 0 ? "#2f7d3a" : "#f7ecd7"; g.strokeStyle = "rgba(25,14,6,.9)"; g.lineWidth = .4;
+    g.beginPath(); g.arc(p.x, p.y, i === 0 ? 2.8 : 2.1, 0, 6.28); g.fill(); g.stroke();
+    g.fillStyle = i === 0 ? "#fff" : "#1d1108"; g.font = `800 ${i === 0 ? 2.2 : 2.4}px ui-rounded, system-ui, sans-serif`;
+    g.fillText(i === 0 ? "VIA" : String(i), p.x, p.y + .1);
+  });
+
+  // walls: shadow, then raised wood
+  g.save(); g.shadowColor = "rgba(30,12,2,.55)"; g.shadowBlur = 1.6 * k; g.shadowOffsetX = .9 * k; g.shadowOffsetY = 1.3 * k;
+  g.fillStyle = "#8a5a2c"; for (const w of L.walls) g.fillRect(w.x, w.y, w.w, w.h);
+  g.restore();
+  for (const w of L.walls) {
+    const lg = g.createLinearGradient(w.x, w.y, w.x + w.w * .3, w.y + w.h); lg.addColorStop(0, "#e9bd7d"); lg.addColorStop(1, "#c88f50");
+    g.fillStyle = lg; g.fillRect(w.x, w.y, w.w, w.h);
+    g.strokeStyle = "rgba(120,70,30,.25)"; g.lineWidth = .2;
+    for (let yy = w.y + 1.2; yy < w.y + w.h; yy += 1.6 + R() * 1.2) { g.beginPath(); g.moveTo(w.x + .3, yy); g.lineTo(w.x + w.w - .3, yy + (R() - .5) * .6); g.stroke(); }
+    g.fillStyle = "rgba(255,240,210,.35)"; g.fillRect(w.x, w.y, w.w, .35); g.fillRect(w.x, w.y, .35, w.h);
+    g.fillStyle = "rgba(70,36,10,.35)"; g.fillRect(w.x, w.y + w.h - .35, w.w, .35); g.fillRect(w.x + w.w - .35, w.y, .35, w.h);
+  }
+  return b;
+}
+
+// ——— Game state ———
+let ball = { x: 0, y: 0, vx: 0, vy: 0, spin: 0 }, fallT = 0, fallAt = null, cp = 0, mode = "title", paused = false;
+let tLevel = 0, falls = 0, winT = 0, appearT = 0;
+let unlocked = store.get("unlocked", 1), best = store.get("best", {});
+function loadLevel(i) {
+  lvIndex = i; lvl = parse(LEVELS[i]); board = drawBoard(lvl);
+  cp = 0; falls = 0; tLevel = 0; spawn(lvl.S); tilt0 = null;
+  $("hLv").textContent = (i + 1) + ". " + lvl.name; hud();
+}
+function spawn(p) { ball = { x: p.x, y: p.y, vx: 0, vy: 0, spin: 0 }; fallT = 0; fallAt = null; appearT = .35; }
+const fmt = (t) => Math.floor(t / 60) + ":" + (t % 60).toFixed(1).padStart(4, "0");
+function hud() { $("hT").textContent = fmt(tLevel); $("hF").textContent = "cadute " + falls; }
+
+// ——— Tilt input (same approach that works on iPhone in Sorpasso) ———
+const bT = $("bTilt");
+let tiltOn = store.get("tilt", true), tiltListening = false, tiltAsking = false, tiltSeen = false, tiltWaited = false;
+let rawX = null, rawY = null, tilt0 = null, tx = 0, ty = 0;
+function readAngles(e) {
+  const a = (screen.orientation && typeof screen.orientation.angle === "number") ? screen.orientation.angle : (window.orientation || 0);
+  const gm = e.gamma, bt = e.beta;
+  if (a === 90) return [bt, -gm]; if (a === -90 || a === 270) return [-bt, gm]; if (a === 180) return [-gm, -bt];
+  return [gm, bt];
+}
+function onTilt(e) { if (e.gamma == null || e.beta == null) return; [rawX, rawY] = readAngles(e); if (!tiltSeen) { tiltSeen = true; syncTilt(); } }
+function listenTilt() { if (!tiltListening) { addEventListener("deviceorientation", onTilt); tiltListening = true; setTimeout(() => { tiltWaited = true; syncTilt(); }, 1500); } }
+function askTilt() {   // must run inside a click / touchend: iOS refuses it on pointerdown
+  if (!tiltOn || tiltListening || tiltAsking) return;
+  const D = window.DeviceOrientationEvent;
+  if (!D) return;
+  if (typeof D.requestPermission !== "function") { listenTilt(); syncTilt(); return; }
+  tiltAsking = true;
+  D.requestPermission().then((r) => { tiltAsking = false; if (r === "granted") listenTilt(); else { tiltOn = false; store.set("tilt", false); } syncTilt(); })
+    .catch(() => { tiltAsking = false; syncTilt(); });
+}
+const tiltWorks = () => tiltOn && tiltListening && tiltSeen;
+function syncTilt() {
+  if (!isTouch || !window.DeviceOrientationEvent) { bT.hidden = true; return; }
+  bT.textContent = "Inclina: " + (!tiltOn ? "no" : !tiltListening ? "tocca qui" : (tiltSeen || !tiltWaited) ? "sì" : "non va");
+}
+bT.addEventListener("click", () => { if (tiltOn && !tiltListening) { askTilt(); return; } tiltOn = !tiltOn; store.set("tilt", tiltOn); tilt0 = null; syncTilt(); askTilt(); });
+["touchend", "click"].forEach((ev) => document.addEventListener(ev, (e) => { unlockAudio(); if (e.target !== bT) askTilt(); }, true));
+if (tiltOn && window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission !== "function") listenTilt();
+
+// keyboard (computer) and finger drag (when the sensor is off): both give a virtual tilt
+const keys = {};
+addEventListener("keydown", (e) => {
+  const k = { ArrowLeft: "l", ArrowRight: "r", ArrowUp: "u", ArrowDown: "d", a: "l", d: "r", w: "u", s: "d" }[e.key];
+  if (k) { keys[k] = true; e.preventDefault(); }
+  if (e.key === "Enter" || e.key === " ") { if (mode !== "play") primary(); else togglePause(); }
+  if (e.key === "p" || e.key === "Escape") togglePause();
+});
+addEventListener("keyup", (e) => { const k = { ArrowLeft: "l", ArrowRight: "r", ArrowUp: "u", ArrowDown: "d", a: "l", d: "r", w: "u", s: "d" }[e.key]; if (k) keys[k] = false; });
+let drag = null;
+cv.addEventListener("pointerdown", (e) => { if (mode !== "play" || tiltWorks()) return; cv.setPointerCapture(e.pointerId); drag = { x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY }; });
+cv.addEventListener("pointermove", (e) => { if (drag) { drag.x = e.clientX; drag.y = e.clientY; } });
+["pointerup", "pointercancel"].forEach((ev) => cv.addEventListener(ev, () => { drag = null; }));
+
+const DEG = Math.PI / 180;
+function updateTilt(dt) {
+  let wx = 0, wy = 0;   // wanted tilt in degrees
+  if (tiltWorks() && rawX != null) {
+    if (tilt0 == null) tilt0 = [Math.max(-20, Math.min(20, rawX)), Math.max(-10, Math.min(70, rawY))];   // "level" = how you hold it now
+    wx = rawX - tilt0[0]; wy = rawY - tilt0[1];
+  } else {
+    wx = ((keys.r ? 1 : 0) - (keys.l ? 1 : 0)) * 9; wy = ((keys.d ? 1 : 0) - (keys.u ? 1 : 0)) * 9;
+    if (drag) { wx += Math.max(-1, Math.min(1, (drag.x - drag.x0) / 70)) * 12; wy += Math.max(-1, Math.min(1, (drag.y - drag.y0) / 70)) * 12; }
+  }
+  const dz = (v) => (Math.abs(v) < .6 ? 0 : v - Math.sign(v) * .6);
+  wx = Math.max(-25, Math.min(25, dz(wx))); wy = Math.max(-25, Math.min(25, dz(wy)));
+  const s = Math.min(1, dt * 14); tx += (wx - tx) * s; ty += (wy - ty) * s;
+}
+
+// ——— Physics ———
+function collide() {
+  let hit = 0;
+  for (const w of lvl.walls) {
+    const cx = Math.max(w.x, Math.min(ball.x, w.x + w.w)), cy = Math.max(w.y, Math.min(ball.y, w.y + w.h));
+    let dx = ball.x - cx, dy = ball.y - cy; const d2 = dx * dx + dy * dy;
+    if (d2 >= BR * BR) continue;
+    let d = Math.sqrt(d2);
+    if (d < 1e-6) { // centre inside the wall: push out on the shortest side
+      const l = ball.x - w.x, r = w.x + w.w - ball.x, t = ball.y - w.y, b = w.y + w.h - ball.y, m = Math.min(l, r, t, b);
+      dx = m === l ? -1 : m === r ? 1 : 0; dy = m === t ? -1 : m === b ? 1 : 0; d = 0;
+    } else { dx /= d; dy /= d; }
+    ball.x += dx * (BR - d); ball.y += dy * (BR - d);
+    const vn = ball.vx * dx + ball.vy * dy;
+    if (vn < 0) { ball.vx -= (1 + .38) * vn * dx; ball.vy -= (1 + .38) * vn * dy; hit = Math.max(hit, -vn); ball.vx *= .97; ball.vy *= .97; }
+  }
+  return hit;
+}
+function step(dt) {
+  if (fallAt) { fallT += dt; if (fallT > .55) { if (fallAt.finish) win(); else { falls++; hud(); spawn(lvl.path[cp]); } } return; }
+  if (appearT > 0) appearT -= dt;
+  let ax = G * Math.sin(tx * DEG), ay = G * Math.sin(ty * DEG);
+  // the hole rims slope inwards: a ball near a hole is pulled in
+  const near = (h) => { const dx = h.x - ball.x, dy = h.y - ball.y, d = Math.hypot(dx, dy); if (d < HR + .4 && d > .01) { const f = 700 * (1 - d / (HR + .4)); ax += dx / d * f; ay += dy / d * f; } return d; };
+  for (const h of lvl.holes) near(h); near(lvl.F);
+  ball.vx += ax * dt; ball.vy += ay * dt;
+  const sp = Math.hypot(ball.vx, ball.vy);
+  const fr = Math.max(0, sp - (18 + sp * 1.1) * dt) / (sp || 1); ball.vx *= fr; ball.vy *= fr;   // rolling resistance
+  const sp2 = Math.hypot(ball.vx, ball.vy); if (sp2 > VMAX) { ball.vx *= VMAX / sp2; ball.vy *= VMAX / sp2; }
+  const n = Math.max(1, Math.ceil(sp2 * dt / 1.2));
+  let hit = 0;
+  for (let i = 0; i < n; i++) {
+    ball.x += ball.vx * dt / n; ball.y += ball.vy * dt / n;
+    hit = Math.max(hit, collide());
+    for (const h of lvl.holes) if (Math.hypot(h.x - ball.x, h.y - ball.y) < FALL) { drop(h, false); return; }
+    if (Math.hypot(lvl.F.x - ball.x, lvl.F.y - ball.y) < FALL) { drop(lvl.F, true); return; }
+  }
+  ball.spin += sp2 * dt / BR;
+  if (hit > 25) { sfx.knock(Math.min(1, hit / 160)); if (hit > 90) buzz(12); }
+  roll(sp2);
+  // stops passed become the restart point
+  for (let k = cp + 1; k < lvl.path.length - 1; k++) if (Math.hypot(lvl.path[k].x - ball.x, lvl.path[k].y - ball.y) < 6) { cp = k; sfx.tick(); }
+}
+function drop(h, finish) { fallAt = { x: h.x, y: h.y, sx: ball.x, sy: ball.y, finish }; fallT = 0; roll(0); if (finish) sfx.finish(); else { sfx.fall(); buzz([30, 40, 60]); } }
+const buzz = (p) => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
+
+// ——— Drawing ———
+function drawBall() {
+  let x = ball.x, y = ball.y, r = BR, dark = 0, alpha = 1;
+  if (fallAt) { const t = Math.min(1, fallT / .45), e = t * t; x = fallAt.sx + (fallAt.x - fallAt.sx) * Math.min(1, t * 2.2); y = fallAt.sy + (fallAt.y - fallAt.sy) * Math.min(1, t * 2.2); r = BR * (1 - .5 * e); dark = e; alpha = 1 - Math.max(0, t - .7) / .3; }
+  if (appearT > 0) alpha = 1 - appearT / .35;
+  c.save(); c.globalAlpha = Math.max(0, alpha);
+  // shadow (light from top-left), shrinking as the board tilts away
+  if (!fallAt) { c.fillStyle = "rgba(30,12,2,.35)"; c.beginPath(); c.ellipse(x + .9 - tx * .02, y + 1.3 - ty * .02, r * 1.05, r * .9, 0, 0, 6.28); c.fill(); }
+  const g = c.createRadialGradient(x - r * .38, y - r * .42, r * .08, x, y, r);
+  g.addColorStop(0, "#ffffff"); g.addColorStop(.22, "#e3e7ec"); g.addColorStop(.62, "#8d969f"); g.addColorStop(1, "#353b41");
+  c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, 6.28); c.fill();
+  // warm wood reflected on the lower edge
+  c.strokeStyle = "rgba(215,160,95,.45)"; c.lineWidth = r * .16; c.beginPath(); c.arc(x, y, r * .86, .35, 2.8); c.stroke();
+  // window glint
+  c.fillStyle = "rgba(255,255,255,.85)"; c.beginPath(); c.ellipse(x - r * .35, y - r * .45, r * .22, r * .13, -.6, 0, 6.28); c.fill();
+  if (dark) { c.fillStyle = `rgba(0,0,0,${dark * .85})`; c.beginPath(); c.arc(x, y, r, 0, 6.28); c.fill(); }
+  c.restore();
+}
+function render() {
+  const k = scale * dpr;
+  c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height);
+  if (board) c.drawImage(board, 0, 0);
+  c.setTransform(k, 0, 0, k, 0, 0);
+  // the current restart stop glows softly
+  if (lvl && cp > 0 && mode === "play") { const p = lvl.path[cp]; c.strokeStyle = "rgba(255,230,140,.7)"; c.lineWidth = .5; c.beginPath(); c.arc(p.x, p.y, 3, 0, 6.28); c.stroke(); }
+  if (lvl) drawBall();
+  // tilt bubble (level indicator) bottom-left of the frame
+  if (mode === "play") {
+    const bx = 7.5, by = BH - 7.5; c.fillStyle = "rgba(20,10,3,.45)"; c.beginPath(); c.arc(bx, by, 3.6, 0, 6.28); c.fill();
+    c.strokeStyle = "rgba(255,230,190,.5)"; c.lineWidth = .25; c.beginPath(); c.arc(bx, by, 1.2, 0, 6.28); c.stroke();
+    c.fillStyle = "#9fe08a"; c.beginPath(); c.arc(bx + Math.max(-2.6, Math.min(2.6, tx / 8)), by + Math.max(-2.6, Math.min(2.6, ty / 8)), .9, 0, 6.28); c.fill();
+  }
+}
+
+// ——— Flow and screens ———
+const ov = $("ov"), box = $("ovBox");
+function show(html) { box.innerHTML = html; ov.classList.add("on"); }
+function hide() { ov.classList.remove("on"); }
+function titleScreen() {
+  mode = "title";
+  const how = isTouch ? "Tieni il telefono come ti viene comodo: quella posizione vale come «piano». Poi inclinalo per far rotolare la biglia." : "Usa le frecce (o WASD) per inclinare il piano.";
+  show(`<h1>Biglia</h1><p>Porta la biglia dal <b>VIA</b> fino al buco con l'anello rosso, seguendo i numeri. Occhio ai buchi!</p><p class="small">${how} Se cade, riparte dall'ultimo numero raggiunto.</p>
+    <button type="button" id="go">Gioca</button><button type="button" class="ghost" id="lv">Livelli</button>`);
+  $("go").onclick = () => start(Math.min(unlocked, LEVELS.length) - 1); $("lv").onclick = levelsScreen;
+}
+function levelsScreen() {
+  if (mode === "play") { paused = true; syncPause(); }
+  const prev = mode; mode = mode === "play" ? "play" : "menu";
+  show(`<h2>Livelli</h2><div class="levels">${LEVELS.map((L, i) => `<button type="button" data-i="${i}" ${i < unlocked ? "" : "disabled"}>${i + 1}. ${L.name}<small>${i < unlocked ? (best[i] != null ? "record " + fmt(best[i]) : "da fare") : "bloccato"}</small></button>`).join("")}</div>
+    <button type="button" class="ghost" id="back">Indietro</button>`);
+  box.querySelectorAll("[data-i]").forEach((b) => b.onclick = () => start(+b.dataset.i));
+  $("back").onclick = () => { if (prev === "play") { hide(); paused = false; tilt0 = null; syncPause(); last = performance.now(); } else titleScreen(); };
+}
+function start(i) { unlockAudio(); askTilt(); loadLevel(i); hide(); mode = "play"; paused = false; syncPause(); wake(true); last = performance.now(); }
+function win() {
+  mode = "won"; wake(false); fallAt = null; ball.x = -50;
+  const t = tLevel, rec = best[lvIndex] == null || t < best[lvIndex];
+  if (rec) { best[lvIndex] = +t.toFixed(1); store.set("best", best); }
+  if (lvIndex + 2 > unlocked) { unlocked = Math.min(LEVELS.length, lvIndex + 2); store.set("unlocked", unlocked); }
+  const last = lvIndex === LEVELS.length - 1;
+  show(`<h2>${last ? "Tutti finiti!" : "Arrivata!"}</h2><div class="big">${fmt(t)}</div><p>${falls === 0 ? "Senza nessuna caduta, bravissimo." : "cadute: " + falls}</p><p class="small">${rec ? "Nuovo record per questo livello." : "Record: " + fmt(best[lvIndex])}</p>
+    ${last ? "" : `<button type="button" id="next">Livello ${lvIndex + 2}</button>`}<button type="button" class="ghost" id="again">Rigioca</button><button type="button" class="ghost" id="lv">Livelli</button>`);
+  if (!last) $("next").onclick = () => start(lvIndex + 1);
+  $("again").onclick = () => start(lvIndex); $("lv").onclick = levelsScreen;
+}
+function primary() { if (mode === "title") start(Math.min(unlocked, LEVELS.length) - 1); else if (mode === "won") start(Math.min(lvIndex + 1, LEVELS.length - 1)); }
+const bP = $("bPause");
+function syncPause() { bP.textContent = paused ? "Riprendi" : "Pausa"; }
+function togglePause() {
+  if (mode !== "play") return; paused = !paused; syncPause();
+  if (paused) { roll(0); show(`<h2>Pausa</h2><p class="small">Quando riprendi, la posizione del telefono in quel momento torna a valere come «piano».</p><button type="button" id="res">Riprendi</button><button type="button" class="ghost" id="rst">Ricomincia</button><button type="button" class="ghost" id="lv">Livelli</button>`); $("res").onclick = togglePause; $("rst").onclick = () => start(lvIndex); $("lv").onclick = levelsScreen; }
+  else { hide(); tilt0 = null; last = performance.now(); }
+}
+bP.addEventListener("click", togglePause);
+$("bCal").addEventListener("click", () => { tilt0 = null; tx = ty = 0; sfx.tick(); });
+$("bLevels").addEventListener("click", levelsScreen);
+document.addEventListener("visibilitychange", () => { if (document.hidden) { if (mode === "play" && !paused) togglePause(); roll(0); } else if (mode === "play") wake(true); last = performance.now(); });
+
+// keep the screen awake while playing (nobody touches it when tilting)
+let lock = null;
+async function wake(on) { try { if (on && "wakeLock" in navigator && !lock) { lock = await navigator.wakeLock.request("screen"); lock.addEventListener("release", () => { lock = null; }); } else if (!on && lock) { lock.release(); lock = null; } } catch (e) { lock = null; } }
+
+// ——— Sound: rolling rumble, knocks on the walls, drops ———
+let soundOn = store.get("sound", true), ac = null, rollG = null;
+function unlockAudio() {
+  if (ac || !soundOn) { if (ac && ac.state === "suspended") ac.resume(); return; }
+  try {
+    ac = new (window.AudioContext || window.webkitAudioContext)();
+    const len = ac.sampleRate * 2, buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
+    let v = 0; for (let i = 0; i < len; i++) { v = v * .985 + (Math.random() * 2 - 1) * .15; d[i] = v; }
+    const src = ac.createBufferSource(); src.buffer = buf; src.loop = true;
+    const lp = ac.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 420;
+    rollG = ac.createGain(); rollG.gain.value = 0; src.connect(lp).connect(rollG).connect(ac.destination); src.start();
+  } catch (e) { ac = null; }
+}
+function roll(sp) { if (!ac || !rollG) return; const v = soundOn && mode === "play" && !paused ? Math.min(.5, sp / 260) : 0; rollG.gain.setTargetAtTime(v, ac.currentTime, .05); }
+function tone(f, d, type = "sine", vol = .2, slide = 0) {
+  if (!ac || !soundOn) return; const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, f + slide), t + d);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d + .02);
+}
+const sfx = {
+  knock: (v) => { tone(900 + Math.random() * 300, .05, "triangle", .08 + v * .25, -500); tone(180, .06, "sine", v * .2); },
+  fall: () => { tone(520, .35, "sine", .22, -420); setTimeout(() => tone(90, .18, "triangle", .3, -40), 330); },
+  tick: () => tone(1400, .05, "sine", .06),
+  finish: () => [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => tone(f, .22, "triangle", .16), i * 110)),
+};
+const bS = $("bSound");
+const syncSound = () => { bS.textContent = "Suoni: " + (soundOn ? "sì" : "no"); };
+bS.addEventListener("click", () => { soundOn = !soundOn; store.set("sound", soundOn); syncSound(); if (soundOn) { unlockAudio(); sfx.tick(); } else roll(0); });
+
+// ——— Main loop ———
+let last = performance.now();
+function frame(now) {
+  const dt = Math.max(0, Math.min(.033, (now - last) / 1000)); last = now;
+  updateTilt(dt);
+  if (mode === "play" && !paused && lvl) {
+    if (!fallAt || !fallAt.finish) { tLevel += dt; }
+    step(dt); if ((now | 0) % 3 === 0) hud();
+  }
+  render(); requestAnimationFrame(frame);
+}
+addEventListener("resize", layout);
+syncTilt(); syncSound(); syncPause();
+loadLevel(0); layout(); titleScreen();
+requestAnimationFrame(frame);
+document.addEventListener("gesturestart", (e) => e.preventDefault());
+if ("serviceWorker" in navigator && /github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)) navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>
