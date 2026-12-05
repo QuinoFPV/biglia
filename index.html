@@ -189,7 +189,7 @@ const LEVELS = [
 
 ];
 const CELL = 5, BW = 100, BH = 150, BR = 2.6, HR = 3.4, FALL = HR - 1.0;
-const G = 1250, VMAX = 230;
+const G = 1700, VMAX = 420;
 const store = { get(k, d) { try { const v = localStorage.getItem("biglia-" + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem("biglia-" + k, JSON.stringify(v)); } catch (e) {} } };
 const $ = (id) => document.getElementById(id);
 const cv = $("cv"), c = cv.getContext("2d");
@@ -398,7 +398,8 @@ function updateTilt(dt) {
     if (drag) { wx += Math.max(-1, Math.min(1, (drag.x - drag.x0) / 70)) * 12; wy += Math.max(-1, Math.min(1, (drag.y - drag.y0) / 70)) * 12; }
   }
   const dz = (v) => (Math.abs(v) < .6 ? 0 : v - Math.sign(v) * .6);
-  wx = Math.max(-25, Math.min(25, dz(wx))); wy = Math.max(-25, Math.min(25, dz(wy)));
+  const curve = (v) => v * (1 + Math.abs(v) / 15);          // 5° → 6.7°, 15° → 30°, 25° → 67° (capped)
+  wx = Math.max(-60, Math.min(60, curve(dz(wx)))); wy = Math.max(-60, Math.min(60, curve(dz(wy))));
   const s = Math.min(1, dt * 14); tx += (wx - tx) * s; ty += (wy - ty) * s;
 }
 
@@ -429,7 +430,7 @@ function step(dt) {
   for (const h of lvl.holes) near(h); near(lvl.F);
   ball.vx += ax * dt; ball.vy += ay * dt;
   const sp = Math.hypot(ball.vx, ball.vy);
-  const fr = Math.max(0, sp - (18 + sp * 1.1) * dt) / (sp || 1); ball.vx *= fr; ball.vy *= fr;   // rolling resistance
+  const fr = Math.max(0, sp - (16 + sp * .55) * dt) / (sp || 1); ball.vx *= fr; ball.vy *= fr;   // rolling resistance
   const sp2 = Math.hypot(ball.vx, ball.vy); if (sp2 > VMAX) { ball.vx *= VMAX / sp2; ball.vy *= VMAX / sp2; }
   const n = Math.max(1, Math.ceil(sp2 * dt / 1.2));
   let hit = 0;
